@@ -129,9 +129,11 @@ Two hosted versions are used:
 
 1. `documentation/01-test-plan.md` - this document.
 2. `documentation/02-test-cases.csv` - 59 manual test cases with execution status
-   (11 passed through automation, 48 to execute manually).
-3. `documentation/03-defect-log.csv` - 9 defects (TS-001 to TS-009) reproduced on the with-bugs
-   variant (Jira-importable format).
+   (11 passed through automation; 48 executed in Chrome on 19.12.2026: 44 pass manual, 3 fail,
+   1 blocked).
+3. `documentation/03-defect-log.csv` - 12 defects: 9 reproduced on the with-bugs variant
+   (TS-001 to TS-009) and 3 found in the manual run on the stable version (TS-010 to TS-012)
+   (Jira-importable format).
 4. `documentation/04-test-summary-report.md` - results, metrics, gaps and conclusion.
 5. `api/Toolshop-API-Smoke.postman_collection.json` + environment - 25 requests, 60 assertions.
 6. `automation/` - Maven project with 11 automated UI tests, page objects, failure screenshots

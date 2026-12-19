@@ -8,7 +8,7 @@ Maven, Page Object Model).
 | Layer | Target | Tool |
 | --- | --- | --- |
 | Manual testing | https://practicesoftwaretesting.com | 59 test cases, Jira-importable CSVs |
-| Defect hunting | https://with-bugs.practicesoftwaretesting.com (90+ intentional bugs) | 9 reproduced defects (TS-001 to TS-009) |
+| Defect hunting | https://with-bugs.practicesoftwaretesting.com (90+ intentional bugs) | 9 reproduced defects (TS-001 to TS-009); 3 stable defects from the manual run (TS-010 to TS-012) |
 | API testing | https://api.practicesoftwaretesting.com | Postman collection + Newman (25 requests, 60 assertions) |
 | UI automation | https://practicesoftwaretesting.com | Java 17, Selenium 4.33, TestNG 7.11, Maven, POM |
 | CI | GitHub Actions | UI suite + Newman, reports and failure screenshots as artifacts |
@@ -22,13 +22,13 @@ toolshop-qa-project/
 ├── documentation/
 │   ├── 01-test-plan.md          # scope, approach, environment, risks, exit criteria
 │   ├── 02-test-cases.csv        # 59 manual test cases with execution status
-│   ├── 03-defect-log.csv        # 9 reproduced defects (Jira CSV import format)
+│   ├── 03-defect-log.csv        # 12 defects: 9 with-bugs, 3 stable manual run (Jira CSV import format)
 │   ├── 04-test-summary-report.md # results, metrics, gaps, conclusion
 │   ├── Requirement_Document_Toolshop.docx
 │   ├── Test_Plan_Toolshop.docx
 │   ├── Test_Scenarios_Toolshop.docx
 │   ├── Test_Case_Toolshop.xlsx  # 59 cases with steps, data, expected/actual, status, bug link
-│   ├── Bug_Report_Toolshop.xlsx # TS-001 to TS-009 with a Summary sheet
+│   ├── Bug_Report_Toolshop.xlsx # TS-001 to TS-012 with a Summary sheet
 │   ├── Bug_Report_Template_Toolshop.xlsx # blank template with formulas
 │   ├── Test_Execution_Toolshop.docx
 │   ├── RTM_Requirement_Traceability_Matrix_Toolshop.docx
@@ -59,8 +59,8 @@ Same set of documents as in the earlier SauceDemo manual testing cycle (`SauceDe
 | `Requirement_Document_Toolshop.docx` | 51 functional requirements (FR-001 to FR-084) and 5 non-functional requirements (NFR-001 to NFR-005), each with an expected result |
 | `Test_Plan_Toolshop.docx` | Objective, scope, techniques, environment, test data, entry/exit criteria, schedule, risks, deliverables, roles |
 | `Test_Scenarios_Toolshop.docx` | 26 scenarios mapped to requirements and test cases |
-| `Test_Case_Toolshop.xlsx` | 59 test cases, one row per step: steps, test data, expected result, actual result, status, priority, tester, comment, bug link. 11 Pass (automated), 48 Not Run |
-| `Bug_Report_Toolshop.xlsx` | 9 reproduced defects (TS-001 to TS-009) with steps, expected/actual result, severity, priority and a Summary sheet |
+| `Test_Case_Toolshop.xlsx` | 59 test cases, one row per step: steps, test data, expected result, actual result, status, priority, tester, comment, bug link. 11 Pass (automated), 44 Pass (manual), 3 Fail, 1 Blocked |
+| `Bug_Report_Toolshop.xlsx` | 12 defects (TS-001 to TS-012: 9 on the with-bugs variant, 3 found in the manual run on the stable version) with steps, expected/actual result, severity, priority and a Summary sheet |
 | `Bug_Report_Template_Toolshop.xlsx` | Blank bug report template (25 rows) with formula-driven Summary sheet |
 | `Test_Execution_Toolshop.docx` | Execution figures per module, defects per severity, observations, conclusion |
 | `RTM_Requirement_Traceability_Matrix_Toolshop.docx` | Requirement to scenario, test case and defect mapping, plus the requirements covered only by executed automated cases |
@@ -72,17 +72,19 @@ The CSV files stay the source of truth for cases and defects. When you execute t
 
 - `documentation/02-test-cases.csv` - 59 cases (TC-001 to TC-094), modules: Login, Catalog,
   Cart, Checkout, Product detail, Account, Contact, Rentals, General.
-- Execution status: **11 passed (automated)**, **48 not run**. The expected results and screen
-  texts were checked against the live application on 19.12.2026 (headless browser probe). That
-  check does not count as manual execution: a case becomes `Pass (manual)` only after a person
-  runs the steps in a browser (see `AGENTS.md`).
-- `documentation/03-defect-log.csv` - 9 defects (TS-001 to TS-009) reproduced on the with-bugs
-  variant on 19.12.2026. Each row has steps, expected/actual result and the DOM evidence.
+- Execution status: **11 passed (automated)**, **44 passed (manual)**, **3 failed**, **1
+  blocked**, **0 not run**. The 48 manual cases were executed in Chrome (Local browser,
+  incognito) on 19.12.2026, module by module. Failed: TC-006 (TS-010), TC-080 (TS-011) and
+  TC-091 (TS-012). Blocked: TC-092 (keyboard tab order), because the Tab key was not delivered
+  to the page in the preview browser; it needs a manual keyboard run.
+- `documentation/03-defect-log.csv` - 12 defects: 9 reproduced on the with-bugs variant
+  (TS-001 to TS-009) and 3 found in the manual run on the stable version (TS-010, TS-011,
+  TS-012), all on 19.12.2026. Each row has steps, expected/actual result and the evidence.
 - Jira import mapping: `Summary -> Summary`, `Issue Type -> Issue Type`, `Priority -> Priority`,
   `Module -> Component`, `Steps to Reproduce + Expected Result + Actual Result -> Description`,
   `Labels -> Labels`. Leave `Issue Key` out of the mapping.
 
-### Manual execution guide
+### Manual execution guide (for a re-run)
 
 1. Open the CSVs in Excel or a text editor; work module by module (Login first, then Catalog,
    Cart, Checkout, Product detail, Account, Contact, Rentals, General).
@@ -173,7 +175,10 @@ Push the repository and check the first run under the Actions tab.
 
 ## Known limitations
 
-- 48 manual cases are not executed yet; see the manual execution guide above.
+- TC-092 (keyboard tab order) is blocked: the Tab key was not delivered to the page in the
+  preview browser; it needs a manual keyboard run in a real browser.
+- The manual run on the stable version found 3 open defects: TS-010 (Minor), TS-011 (Major)
+  and TS-012 (Minor).
 - Chrome only: no cross-browser or parallel execution (one static driver in `DriverFactory`).
 - On Windows with OneDrive, OneDrive can briefly lock fresh files in `target/`; if Maven
   reports "being used by another process", run the command again or clone the project outside
