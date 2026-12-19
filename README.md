@@ -23,7 +23,16 @@ toolshop-qa-project/
 │   ├── 01-test-plan.md          # scope, approach, environment, risks, exit criteria
 │   ├── 02-test-cases.csv        # 59 manual test cases with execution status
 │   ├── 03-defect-log.csv        # 9 reproduced defects (Jira CSV import format)
-│   └── 04-test-summary-report.md # results, metrics, gaps, conclusion
+│   ├── 04-test-summary-report.md # results, metrics, gaps, conclusion
+│   ├── Requirement_Document_Toolshop.docx
+│   ├── Test_Plan_Toolshop.docx
+│   ├── Test_Scenarios_Toolshop.docx
+│   ├── Test_Case_Toolshop.xlsx  # 59 cases with steps, data, expected/actual, status, bug link
+│   ├── Bug_Report_Toolshop.xlsx # TS-001 to TS-009 with a Summary sheet
+│   ├── Bug_Report_Template_Toolshop.xlsx # blank template with formulas
+│   ├── Test_Execution_Toolshop.docx
+│   ├── RTM_Requirement_Traceability_Matrix_Toolshop.docx
+│   └── Test_Summary_Report_Toolshop.docx
 ├── api/
 │   ├── Toolshop-API-Smoke.postman_collection.json   # 25 requests, 60 assertions
 │   └── Toolshop-API-Local.postman_environment.json
@@ -40,6 +49,24 @@ toolshop-qa-project/
             ├── java/tests/      # BaseTest, LoginTest, CatalogTest, CartTest, CheckoutTest
             └── resources/config.properties
 ```
+
+## Word and Excel documents
+
+Same set of documents as in the earlier SauceDemo manual testing cycle (`SauceDemo-Manual-Testing-07-12-2026`):
+
+| File | Content |
+| --- | --- |
+| `Requirement_Document_Toolshop.docx` | 51 functional requirements (FR-001 to FR-084) and 5 non-functional requirements (NFR-001 to NFR-005), each with an expected result |
+| `Test_Plan_Toolshop.docx` | Objective, scope, techniques, environment, test data, entry/exit criteria, schedule, risks, deliverables, roles |
+| `Test_Scenarios_Toolshop.docx` | 26 scenarios mapped to requirements and test cases |
+| `Test_Case_Toolshop.xlsx` | 59 test cases, one row per step: steps, test data, expected result, actual result, status, priority, tester, comment, bug link. 11 Pass (automated), 48 Not Run |
+| `Bug_Report_Toolshop.xlsx` | 9 reproduced defects (TS-001 to TS-009) with steps, expected/actual result, severity, priority and a Summary sheet |
+| `Bug_Report_Template_Toolshop.xlsx` | Blank bug report template (25 rows) with formula-driven Summary sheet |
+| `Test_Execution_Toolshop.docx` | Execution figures per module, defects per severity, observations, conclusion |
+| `RTM_Requirement_Traceability_Matrix_Toolshop.docx` | Requirement to scenario, test case and defect mapping, plus the requirements covered only by executed automated cases |
+| `Test_Summary_Report_Toolshop.docx` | Results, coverage, defect list and recommendation |
+
+The CSV files stay the source of truth for cases and defects. When you execute the manual cases, update the CSV and the matching columns in `Test_Case_Toolshop.xlsx` (and add new defects to `Bug_Report_Toolshop.xlsx`).
 
 ## Manual testing
 

@@ -46,6 +46,7 @@ in the same commit:
 | `documentation/04-test-summary-report.md` | totals, per-module counts, results |
 | `README.md` | structure tree, run-command comments, results tables |
 | `documentation/01-test-plan.md` | case count, suite and API counts, deliverables |
+| `documentation/*_Toolshop.docx`, `documentation/*_Toolshop.xlsx` | the same counts repeated in the Word and Excel documents (generated from the CSVs) |
 
 Before committing, grep for the number you just changed across `README.md` and `documentation/`
 and run the suite, so the recorded result is real.
