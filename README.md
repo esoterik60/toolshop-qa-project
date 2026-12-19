@@ -167,8 +167,8 @@ Design notes:
 
 | Job | What it runs | Artifacts |
 | --- | --- | --- |
-| `ui` | `mvn -B test -Dheadless=true` (Temurin JDK 17, Maven cache) | `target/surefire-reports/`, `target/screenshots/` |
-| `api` | `newman run` on the collection with the local environment (Node 20) | `newman-report.xml` |
+| `ui` | Starts a local Toolshop instance with the official Docker images of `testsmith-io/practice-software-testing` (the public site is behind a Cloudflare bot check that blocks GitHub runners), then runs `mvn -B test -Dheadless=true -DbaseUrl=http://localhost:4200` (Temurin JDK 17, Maven cache) | `target/surefire-reports/`, `target/screenshots/` |
+| `api` | `newman run` on the collection with the local environment (Node 22) | `newman-report.xml` |
 
 The workflow file is ready, but it has not run on GitHub yet (the repository has no remote).
 Push the repository and check the first run under the Actions tab.
