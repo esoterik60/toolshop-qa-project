@@ -17,7 +17,7 @@ Maven, Page Object Model).
 
 ```
 toolshop-qa-project/
-├── .github/workflows/tests.yml  # CI: mvn test (headless Chrome) + Newman, artifacts
+├── .github/workflows/tests.yml  # CI: local Docker Toolshop + mvn test (headless Chrome), Newman, artifacts
 ├── AGENTS.md                    # rules for working in this repository
 ├── documentation/
 │   ├── 01-test-plan.md          # scope, approach, environment, risks, exit criteria
@@ -170,8 +170,11 @@ Design notes:
 | `ui` | Starts a local Toolshop instance with the official Docker images of `testsmith-io/practice-software-testing` (the public site is behind a Cloudflare bot check that blocks GitHub runners), then runs `mvn -B test -Dheadless=true -DbaseUrl=http://localhost:4200` (Temurin JDK 17, Maven cache) | `target/surefire-reports/`, `target/screenshots/` |
 | `api` | `newman run` on the collection with the local environment (Node 22) | `newman-report.xml` |
 
-The workflow file is ready, but it has not run on GitHub yet (the repository has no remote).
-Push the repository and check the first run under the Actions tab.
+The workflow is green on GitHub Actions: run [50498732999](https://github.com/esoterik60/toolshop-qa-project/actions/runs/50498732999)
+on 19.12.2026 - UI suite 11/11 passed against the local Docker Toolshop, API collection 25
+requests / 60 assertions passed.
+
+Repository: https://github.com/esoterik60/toolshop-qa-project
 
 ## Known limitations
 

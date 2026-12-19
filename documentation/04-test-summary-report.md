@@ -20,6 +20,7 @@
 | Defect hunting (with-bugs variant) | 9 defects reproduced and logged (TS-001 to TS-009), all Open |
 | Defects found by the manual run (stable version) | 3 defects logged (TS-010, TS-011, TS-012), all Open |
 | Failure screenshot check | Passed: a deliberate failing test produced a PNG in `automation/target/screenshots/` |
+| CI (GitHub Actions) | QA Suite run 50498732999 passed on 19.12.2026: UI suite 11/11 against the local Docker Toolshop, API collection 25 requests / 60 assertions |
 
 ## 2. Automated UI results
 
@@ -121,7 +122,6 @@ Observations from the manual run:
   the preview browser; needs a manual keyboard run in a real browser.
 - Cross-browser testing (Chrome only).
 - Load, performance and security testing (only the basic 401/404 checks in the API collection).
-- CI run on GitHub: the workflow is written but has not run yet.
 
 ## 7. Conclusion
 
@@ -133,5 +133,6 @@ depend on the failed cases TC-006, TC-080, TC-091 and the blocked case TC-092.
 
 12 defects are logged: 9 on the with-bugs variant (TS-001 to TS-009) and 3 on the stable version
 (TS-010 Minor/Medium, TS-011 Major/Medium, TS-012 Minor/Low). All are Open. Before sign-off, fix
-and retest TS-010, TS-011 and TS-012 on the stable version, complete TC-092 with a real keyboard
-run, push the repository and confirm the first GitHub Actions run on the CI workflow.
+and retest TS-010, TS-011 and TS-012 on the stable version and complete TC-092 with a real
+keyboard run. GitHub Actions CI is green (run 50498732999: UI suite 11/11 against the local
+Docker Toolshop, API collection 25 requests / 60 assertions).
