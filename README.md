@@ -1,0 +1,153 @@
+# Toolshop QA project - manual and automation testing
+
+QA project on the Toolshop e-commerce application (https://practicesoftwaretesting.com):
+manual test design, defect hunting on the "with-bugs" variant, API validation in
+Postman/Newman, and a starter UI automation suite (Java 17, Selenium WebDriver 4.33, TestNG 7.11,
+Maven, Page Object Model).
+
+| Layer | Target | Tool |
+| --- | --- | --- |
+| Manual testing | https://practicesoftwaretesting.com | 59 test cases, Jira-importable CSVs |
+| Defect hunting | https://with-bugs.practicesoftwaretesting.com (90+ intentional bugs) | 9 reproduced defects (TS-001 to TS-009) |
+| API testing | https://api.practicesoftwaretesting.com | Postman collection + Newman (25 requests, 60 assertions) |
+| UI automation | https://practicesoftwaretesting.com | Java 17, Selenium 4.33, TestNG 7.11, Maven, POM |
+| CI | GitHub Actions | UI suite + Newman, reports and failure screenshots as artifacts |
+
+## Structure
+
+```
+toolshop-qa-project/
+├── .github/workflows/tests.yml  # CI: mvn test (headless Chrome) + Newman, artifacts
+├── AGENTS.md                    # rules for working in this repository
+├── documentation/
+│   ├── 01-test-plan.md          # scope, approach, environment, risks, exit criteria
+│   ├── 02-test-cases.csv        # 59 manual test cases with execution status
+│   ├── 03-defect-log.csv        # 9 reproduced defects (Jira CSV import format)
+│   └── 04-test-summary-report.md # results, metrics, gaps, conclusion
+├── api/
+│   ├── Toolshop-API-Smoke.postman_collection.json   # 25 requests, 60 assertions
+│   └── Toolshop-API-Local.postman_environment.json
+└── automation/
+    ├── pom.xml
+    ├── testng.xml
+    └── src/
+        ├── main/java/
+        │   ├── pages/           # BasePage, HomePage, LoginPage, AccountPage, ProductPage,
+        │   │                    # CartPage, CheckoutPage
+        │   ├── listeners/       # TestListener: screenshot on failure
+        │   └── utils/           # ConfigReader, DriverFactory
+        └── test/
+            ├── java/tests/      # BaseTest, LoginTest, CatalogTest, CartTest, CheckoutTest
+            └── resources/config.properties
+```
+
+## Manual testing
+
+- `documentation/02-test-cases.csv` - 59 cases (TC-001 to TC-094), modules: Login, Catalog,
+  Cart, Checkout, Product detail, Account, Contact, Rentals, General.
+- Execution status: **11 passed (automated)**, **48 not run**. The expected results and screen
+  texts were checked against the live application on 19.12.2026 (headless browser probe). That
+  check does not count as manual execution: a case becomes `Pass (manual)` only after a person
+  runs the steps in a browser (see `AGENTS.md`).
+- `documentation/03-defect-log.csv` - 9 defects (TS-001 to TS-009) reproduced on the with-bugs
+  variant on 19.12.2026. Each row has steps, expected/actual result and the DOM evidence.
+- Jira import mapping: `Summary -> Summary`, `Issue Type -> Issue Type`, `Priority -> Priority`,
+  `Module -> Component`, `Steps to Reproduce + Expected Result + Actual Result -> Description`,
+  `Labels -> Labels`. Leave `Issue Key` out of the mapping.
+
+### Manual execution guide
+
+1. Open the CSVs in Excel or a text editor; work module by module (Login first, then Catalog,
+   Cart, Checkout, Product detail, Account, Contact, Rentals, General).
+2. Run each `Not Run` case in Chrome on https://practicesoftwaretesting.com with the data from
+   the `Test Data` column. Use a fresh incognito window for a clean cart.
+3. Set the status to `Pass (manual)`, `Fail (TS-xxx)` or `Blocked` (add the reason in a new row
+   or note).
+4. For every fail, add a row to `03-defect-log.csv` with the next free `TS-` key: steps,
+   expected, actual and evidence (screenshot name or console output). A screenshot can be taken
+   with Chrome DevTools (Ctrl+Shift+P -> "Capture screenshot").
+5. Do not change TC-005 (account locking) on the shared demo account; register a fresh account
+   for it, so the public demo account is not locked for other testers.
+6. When the manual cycle is done, update the numbers in `04-test-summary-report.md` and
+   `README.md`.
+
+## API testing with Postman
+
+```bash
+cd api
+npx newman run Toolshop-API-Smoke.postman_collection.json \
+             -e Toolshop-API-Local.postman_environment.json
+```
+
+Or in Postman: import both files, select the `Toolshop-API-Local` environment, run the whole
+collection top to bottom. The collection chains values (token, product id, cart id, invoice
+number, registered email) between requests.
+
+| Folder | Requests | What it covers |
+| --- | --- | --- |
+| 01 - Catalog | 4 | product list, product by id, search, postcode lookup |
+| 02 - Authentication | 2 | login returns a JWT, profile of the logged-in user |
+| 03 - Cart | 3 | create cart, add a product, read the cart |
+| 04 - Checkout (invoice) | 2 | invoice from cart, invoice in the list |
+| 05 - Negative cases | 4 | 401 without token, wrong password, 404 product, 404 cart |
+| 06 - Catalog filters | 6 | categories, category tree, brands, search q=hammer, price range 10-20, sort price desc |
+| 07 - Registration | 4 | register a new customer (unique email), login, profile, duplicate email returns 409 |
+
+Last run: **25 requests, 60 assertions, 0 failures** (7.1 s, average response time ~197 ms).
+
+Note: every run registers one new customer with a timestamp email (`qa.probe.<timestamp>@example.com`)
+on the public demo API; that is the only way to test registration without a fixed test account.
+
+## UI automation
+
+Requires JDK 17+ and Maven 3.9+; Chrome is used headless by default and Selenium Manager
+downloads the driver automatically.
+
+```bash
+cd automation
+mvn test                                  # 11 tests, headless Chrome, ~60 s
+mvn test -Dheadless=false                 # watch the browser
+mvn test -Dtest=CheckoutTest              # one class
+```
+
+| Class | Tests | What it verifies |
+| --- | --- | --- |
+| `LoginTest` | 3 | valid login to /account, wrong password error, masked password and recovery links |
+| `CatalogTest` | 4 | product grid, search, sort by price ascending, sort by name descending |
+| `CartTest` | 2 | added product with quantity 2 and totals, continue shopping |
+| `CheckoutTest` | 2 | already-signed-in step and disabled address button, Cash on Delivery payment success |
+
+Last run: **Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 - BUILD SUCCESS** (headless Chrome).
+
+Design notes:
+
+- `BasePage` holds the explicit waits and helpers; `BaseTest` creates a fresh incognito session
+  per test method and closes it afterwards.
+- Locators use the `data-test` attributes of the application and live only in page objects.
+- The Angular grid re-renders during reads, so `HomePage` retries stale reads and the sort
+  methods (`sortByPriceLowToHigh()`, `sortByNameZToA()`) wait for the requested order.
+- `ProductPage.addToCart()` waits for the confirmation toast before the next step.
+- `CheckoutPage.clickFinish()` clicks "Check payment" and stops at "Payment was successful";
+  it does not click "Confirm", so the suite does not create orders in the shared demo data.
+- `TestListener` saves a PNG to `automation/target/screenshots/` for every failed test (checked
+  with a deliberate failing test).
+
+## Continuous integration
+
+`.github/workflows/tests.yml` runs on every push to `main`, on every pull request and on demand:
+
+| Job | What it runs | Artifacts |
+| --- | --- | --- |
+| `ui` | `mvn -B test -Dheadless=true` (Temurin JDK 17, Maven cache) | `target/surefire-reports/`, `target/screenshots/` |
+| `api` | `newman run` on the collection with the local environment (Node 20) | `newman-report.xml` |
+
+The workflow file is ready, but it has not run on GitHub yet (the repository has no remote).
+Push the repository and check the first run under the Actions tab.
+
+## Known limitations
+
+- 48 manual cases are not executed yet; see the manual execution guide above.
+- Chrome only: no cross-browser or parallel execution (one static driver in `DriverFactory`).
+- On Windows with OneDrive, OneDrive can briefly lock fresh files in `target/`; if Maven
+  reports "being used by another process", run the command again or clone the project outside
+  OneDrive.

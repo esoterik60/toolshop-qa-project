@@ -1,0 +1,15 @@
+# Maven build output
+automation/target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Node
+node_modules/
+newman/
+
+# OS
+Thumbs.db
+.DS_Store
