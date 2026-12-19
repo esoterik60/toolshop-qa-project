@@ -36,6 +36,8 @@ jobs:
             echo "Waiting for MariaDB ($i/30)"
             sleep 2
           done
+          # composer install runs as root; give www-data write access to the cache and log folders
+          docker compose exec -T -u root laravel-api sh -c 'mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache && chown -R www-data:www-data storage bootstrap/cache && chmod -R 777 storage bootstrap/cache'
           docker compose exec -T laravel-api php artisan migrate:refresh --seed
           for i in $(seq 1 60); do
             api=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8091/status || true)
@@ -55,10 +57,14 @@ jobs:
         run: |
           for url in "http://localhost:8091/products?page=1" "http://localhost:8091/products?page=1&between=price,1,100&is_rental=false"; do
             echo "== $url"
-            code=$(curl -s -m 30 -o /tmp/api-out.json -w "%{http_code} in %{time_total}s" "$url" || true)
+            code=$(curl -s -m 30 -o /tmp/api-out.json -w "%{http_code}" "$url" || true)
             echo "HTTP $code"
-            head -c 400 /tmp/api-out.json || true
-            echo
+            if [ "$code" != "200" ]; then
+              head -c 600 /tmp/api-out.json || true
+              echo
+              echo "Local product API did not return 200"
+              exit 1
+            fi
           done
 
       - uses: actions/setup-java@v6
