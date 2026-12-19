@@ -50,6 +50,17 @@ jobs:
           docker compose logs --tail 80
           exit 1
 
+      - name: Check local API responses
+        working-directory: .
+        run: |
+          for url in "http://localhost:8091/products?page=1" "http://localhost:8091/products?page=1&between=price,1,100&is_rental=false"; do
+            echo "== $url"
+            code=$(curl -s -m 30 -o /tmp/api-out.json -w "%{http_code} in %{time_total}s" "$url" || true)
+            echo "HTTP $code"
+            head -c 400 /tmp/api-out.json || true
+            echo
+          done
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -57,7 +68,7 @@ jobs:
           cache: maven
 
       - name: Run UI tests against local Toolshop (headless Chrome)
-        run: mvn -B test -Dheadless=true -DbaseUrl=http://localhost:4200
+        run: mvn -B test -Dheadless=true -DbaseUrl=http://localhost:4200 -DexplicitWaitSeconds=30
 
       - name: Upload reports and failure screenshots
         if: always()
